@@ -1,0 +1,12 @@
+flask
+flask-cors
+python-dotenv
+SQLAlchemy
+PyMySQL
+osmnx
+networkx
+numpy
+pandas
+requests
+geopy
+gunicorn
