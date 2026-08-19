@@ -10,3 +10,5 @@ pandas
 requests
 geopy
 gunicorn
+scikit-learn 
+# osmnx needs this 

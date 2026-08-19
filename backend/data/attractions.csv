@@ -1,0 +1,29 @@
+id,name,lat,lon,category,avg_visit_duration_min,entry_fee,satisfaction_score
+1,Lotus Temple,28.5535,77.2588,historical,60,0,4.6
+2,India Gate,28.6129,77.2295,historical,45,0,4.5
+3,Humayun's Tomb,28.5933,77.2507,historical,90,35,4.6
+4,Qutub Minar,28.5245,77.1855,historical,75,30,4.5
+5,Red Fort,28.6562,77.2410,historical,90,35,4.4
+6,Jama Masjid,28.6507,77.2334,historical,45,0,4.4
+7,Akshardham Temple,28.6127,77.2773,historical,150,0,4.7
+8,Lodhi Garden,28.5931,77.2197,nature,60,0,4.5
+9,Deer Park,28.5567,77.1927,nature,45,0,4.2
+10,Garden of Five Senses,28.5108,77.1898,nature,60,50,4.3
+11,National Zoological Park,28.6111,77.2436,nature,120,80,4.1
+12,Sarojini Nagar Market,28.5768,77.1963,shopping,90,0,4.0
+13,Chandni Chowk,28.6506,77.2303,shopping,120,0,4.2
+14,Dilli Haat,28.5732,77.2066,shopping,75,30,4.3
+15,Connaught Place,28.6315,77.2167,shopping,90,0,4.3
+16,Khan Market,28.6001,77.2267,shopping,60,0,4.1
+17,National Museum,28.6117,77.2196,historical,90,20,4.3
+18,Purana Qila,28.6096,77.2434,historical,60,20,4.1
+19,Safdarjung Tomb,28.5896,77.2107,historical,45,15,4.2
+20,Hauz Khas Village,28.5535,77.1935,entertainment,90,0,4.3
+21,National Rail Museum,28.5875,77.1727,entertainment,75,50,4.2
+22,Waste to Wonder Park,28.5088,77.2453,entertainment,60,50,3.9
+23,Nehru Planetarium,28.5989,77.1866,entertainment,60,50,4.0
+24,Jantar Mantar,28.6273,77.2167,historical,45,15,4.0
+25,Agrasen ki Baoli,28.6262,77.2246,historical,30,0,4.3
+26,ISKCON Temple Delhi,28.5518,77.2528,historical,45,0,4.4
+27,Rashtrapati Bhavan,28.6144,77.1994,historical,60,0,4.5
+28,Raj Ghat,28.6410,77.2495,historical,30,0,4.2
