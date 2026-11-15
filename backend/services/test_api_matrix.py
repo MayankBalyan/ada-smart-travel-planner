@@ -124,8 +124,10 @@ def run_tests():
                 issues.append("TIME BUDGET EXCEEDED")
             if data["total_cost"] > case["payload"]["cost_budget"] + 0.01:
                 issues.append("COST BUDGET EXCEEDED")
-            if len(data.get("routes", [])) != len(data["itinerary"]):
-                issues.append(f"ROUTE COUNT MISMATCH ({len(data.get('routes', []))} routes vs {len(data['itinerary'])} stops)")
+            # One leg per stop, plus the ride back for a round trip
+            expected_legs = len(data["itinerary"]) + (1 if data.get("return_to_start") else 0)
+            if len(data.get("legs", [])) != expected_legs:
+                issues.append(f"LEG COUNT MISMATCH ({len(data.get('legs', []))} legs, expected {expected_legs})")
 
             if issues:
                 print(f"ISSUES FOUND: {', '.join(issues)}")

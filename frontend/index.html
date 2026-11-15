@@ -13,150 +13,170 @@
   :root {
     --sandstone: #C17F4A;
     --sandstone-dark: #A5652F;
+    --sandstone-tint: #FBEEDD;
     --indigo: #1F3552;
     --indigo-deep: #142438;
     --paper: #F7F1E6;
     --paper-warm: #EFE5D2;
     --charcoal: #2B2620;
+    --muted: #6B6255;
+    --faint: #8A8072;
     --sage: #5C7A5E;
     --line: #DCCFB3;
     --white: #FFFDF9;
+    --danger: #9A3324;
+    --danger-tint: #FBE4E1;
+
+    --cat-historical: #C17F4A;
+    --cat-nature: #5C7A5E;
+    --cat-shopping: #8A4F7D;
+    --cat-entertainment: #3F7F93;
+
+    --header-h: 64px;
+    --radius: 8px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
 
   body {
     font-family: 'Inter', sans-serif;
     background: var(--paper);
     color: var(--charcoal);
-    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.45;
   }
 
+  button, input, select { font: inherit; color: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--sandstone);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Header ---------- */
   .header {
+    height: var(--header-h);
     background: var(--indigo);
     color: var(--paper);
-    padding: 2.5rem 2rem 2rem;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.5rem;
     position: relative;
-    overflow: hidden;
   }
 
   .header::after {
     content: "";
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    height: 6px;
-    background: linear-gradient(90deg, var(--sandstone) 0%, var(--sandstone) 20%, transparent 20%, transparent 40%, var(--sandstone) 40%, var(--sandstone) 60%, transparent 60%, transparent 80%, var(--sandstone) 80%, var(--sandstone) 100%);
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--sandstone) 0 40px, transparent 40px 60px);
   }
 
   .header h1 {
     font-family: 'Fraunces', serif;
     font-weight: 700;
-    font-size: 2.4rem;
+    font-size: 1.35rem;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 
   .header p {
-    font-family: 'Inter', sans-serif;
-    font-weight: 400;
     color: #C9D2DC;
-    margin-top: 0.4rem;
-    font-size: 0.95rem;
-    letter-spacing: 0.02em;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  /* ---------- Layout ---------- */
   .layout {
     display: grid;
-    grid-template-columns: 380px 1fr;
-    min-height: calc(100vh - 130px);
-  }
-
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
+    grid-template-columns: 400px 1fr;
+    height: calc(100vh - var(--header-h));
   }
 
   .panel {
     background: var(--white);
-    padding: 2rem;
     border-right: 1px solid var(--line);
     overflow-y: auto;
+    padding: 1.5rem;
   }
 
-  .field { margin-bottom: 1.4rem; }
+  #map-container { position: relative; }
+  #map { position: absolute; inset: 0; background: var(--paper-warm); }
 
-  .field label {
+  @media (max-width: 900px) {
+    .header p { display: none; }
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: 48vh auto;
+      height: auto;
+    }
+    #map-container { order: -1; height: 48vh; }
+    .panel { border-right: none; border-top: 1px solid var(--line); overflow: visible; padding: 1.25rem 16px; }
+    .legend { display: none; }
+  }
+
+  /* ---------- Form ---------- */
+  .field { margin-bottom: 1.25rem; border: none; }
+
+  .field-label, .field legend {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--sandstone-dark);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
   }
 
-  .field input[type="text"],
-  .field input[type="number"] {
+  .input, select.input {
     width: 100%;
-    padding: 0.65rem 0.8rem;
+    padding: 0.6rem 0.75rem;
     border: 1.5px solid var(--line);
-    border-radius: 6px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
+    border-radius: var(--radius);
     background: var(--paper);
-    color: var(--charcoal);
+    font-size: 0.92rem;
   }
 
-  .field input:focus {
-    outline: none;
-    border-color: var(--sandstone);
-    background: var(--white);
-  }
+  .input:focus { border-color: var(--sandstone); background: var(--white); outline: none; }
 
-  .field select {
-    width: 100%;
-    padding: 0.65rem 0.8rem;
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  .start-row { display: flex; gap: 0.5rem; }
+  .start-row select { flex: 1; min-width: 0; }
+
+  .icon-btn {
+    flex-shrink: 0;
+    width: 42px;
     border: 1.5px solid var(--line);
-    border-radius: 6px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
+    border-radius: var(--radius);
     background: var(--paper);
-    color: var(--charcoal);
     cursor: pointer;
-  }
-
-  .field select:focus {
-    outline: none;
-    border-color: var(--sandstone);
-  }
-
-  .hint {
-    font-size: 0.76rem;
-    color: #8A8072;
-    margin-top: 0.5rem;
-    font-style: italic;
-  }
-
-  .coord-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.7rem;
+    place-items: center;
+    color: var(--indigo);
   }
+  .icon-btn:hover { border-color: var(--sandstone); }
+  .icon-btn svg { width: 18px; height: 18px; }
 
-  .coord-row input[readonly] {
-    background: var(--paper-warm);
-    color: #6B6255;
-    cursor: default;
+  .coord-readout {
+    margin-top: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--faint);
   }
+  .coord-readout code { font-family: inherit; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .coord-readout.warn { color: var(--danger); }
 
-  #map.picking-mode {
-    cursor: crosshair;
-  }
+  .range-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .range-head output { font-family: 'Fraunces', serif; font-weight: 600; color: var(--indigo); font-size: 1rem; }
 
-  .interest-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
+  input[type="range"] { width: 100%; accent-color: var(--sandstone); margin-top: 0.2rem; }
+
+  .interest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 
   .interest-chip {
     display: flex;
@@ -164,324 +184,648 @@
     gap: 0.5rem;
     padding: 0.55rem 0.7rem;
     border: 1.5px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius);
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     background: var(--paper);
     transition: border-color 0.15s ease, background 0.15s ease;
+    user-select: none;
   }
-
-  .interest-chip:has(input:checked) {
-    border-color: var(--sandstone);
-    background: #FBEEDD;
-  }
-
+  .interest-chip:has(input:checked) { border-color: var(--sandstone); background: var(--sandstone-tint); }
+  .interest-chip:has(input:focus-visible) { outline: 2px solid var(--sandstone); outline-offset: 2px; }
   .interest-chip input { accent-color: var(--sandstone); }
+  .interest-chip .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .interest-chip .count { margin-left: auto; font-size: 0.75rem; color: var(--faint); }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .toggle input { accent-color: var(--sandstone); width: 16px; height: 16px; }
+  .toggle small { display: block; color: var(--faint); font-size: 0.76rem; }
+  .toggles { display: grid; gap: 0.75rem; }
 
   .plan-btn {
     width: 100%;
-    padding: 0.9rem;
+    padding: 0.85rem;
     background: var(--indigo);
     color: var(--white);
     border: none;
-    border-radius: 6px;
-    font-family: 'Inter', sans-serif;
+    border-radius: var(--radius);
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
     letter-spacing: 0.02em;
     transition: background 0.15s ease;
-    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
   }
+  .plan-btn:hover:not(:disabled) { background: var(--indigo-deep); }
+  .plan-btn:disabled { background: #9A958C; cursor: not-allowed; }
 
-  .plan-btn:hover { background: var(--indigo-deep); }
-  .plan-btn:disabled { background: #999; cursor: not-allowed; }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .plan-btn.busy .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   .status-msg {
     margin-top: 1rem;
     padding: 0.7rem 0.9rem;
-    border-radius: 6px;
+    border-radius: var(--radius);
     font-size: 0.85rem;
-    display: none;
   }
+  .status-msg:empty { display: none; }
+  .status-msg.error { background: var(--danger-tint); color: var(--danger); border: 1px solid #E8B4AC; }
+  .status-msg.info, .status-msg.loading { background: var(--paper-warm); color: var(--sandstone-dark); border: 1px solid var(--line); }
 
-  .status-msg.error {
-    display: block;
-    background: #FBE4E1;
-    color: #9A3324;
-    border: 1px solid #E8B4AC;
-  }
+  /* ---------- Results ---------- */
+  .results { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .results[hidden] { display: none; }
 
-  .status-msg.loading {
-    display: block;
-    background: var(--paper-warm);
-    color: var(--sandstone-dark);
-    border: 1px solid var(--line);
-  }
+  .results-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; }
+  .results h2 { font-family: 'Fraunces', serif; font-size: 1.25rem; }
 
-  .results {
-    margin-top: 1.6rem;
-    border-top: 1px solid var(--line);
-    padding-top: 1.4rem;
-  }
-
-  .results h2 {
-    font-family: 'Fraunces', serif;
-    font-size: 1.2rem;
-    margin-bottom: 0.3rem;
-  }
-
-  .summary-stats {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.2rem;
-    flex-wrap: wrap;
-  }
-
-  .stat {
-    background: var(--paper-warm);
-    padding: 0.5rem 0.8rem;
-    border-radius: 6px;
-    font-size: 0.8rem;
-  }
-
-  .stat b { display: block; font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--indigo); }
-
-  .stop-list { list-style: none; }
-
-  .stop {
-    display: flex;
-    gap: 0.8rem;
-    padding: 0.8rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .stop:last-child { border-bottom: none; }
-
-  .stop-num {
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--sandstone);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: 600;
-    font-family: 'Fraunces', serif;
-  }
-
-  .stop-details h3 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin-bottom: 0.15rem;
-  }
-
-  .stop-details p {
+  .text-btn {
+    background: none;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.35rem 0.65rem;
     font-size: 0.78rem;
-    color: #6B6255;
+    font-weight: 600;
+    color: var(--indigo);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .text-btn:hover { border-color: var(--sandstone); }
+
+  .summary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+
+  .stat { background: var(--paper-warm); padding: 0.55rem 0.7rem; border-radius: var(--radius); font-size: 0.74rem; color: var(--muted); }
+  .stat b { display: block; font-family: 'Fraunces', serif; font-size: 1.15rem; color: var(--indigo); font-variant-numeric: tabular-nums; }
+
+  .meter { margin-bottom: 0.55rem; font-size: 0.78rem; color: var(--muted); }
+  .meter-head { display: flex; justify-content: space-between; margin-bottom: 0.25rem; font-variant-numeric: tabular-nums; }
+  .meter-track { height: 6px; border-radius: 3px; background: var(--paper-warm); overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; background: var(--sandstone); transition: width 0.4s ease; }
+  .meter-fill.cost { background: var(--sage); }
+  .meter-note { margin-top: 0.25rem; font-size: 0.74rem; color: var(--faint); }
+
+  /* Timeline */
+  .timeline { list-style: none; margin-top: 1.1rem; position: relative; }
+
+  .tl-item { display: grid; grid-template-columns: 52px 30px 1fr; gap: 0.5rem; align-items: start; position: relative; }
+
+  .tl-time { font-size: 0.78rem; font-weight: 600; color: var(--indigo); font-variant-numeric: tabular-nums; padding-top: 0.35rem; text-align: right; }
+
+  .tl-rail { display: flex; flex-direction: column; align-items: center; align-self: stretch; }
+  .tl-rail::after { content: ""; flex: 1; width: 2px; background: var(--line); margin-top: 2px; }
+  .tl-item:last-child .tl-rail::after { display: none; }
+
+  .tl-badge {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 0.82rem;
+    color: white; background: var(--sandstone);
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 1px var(--line);
+    flex-shrink: 0;
+  }
+  .tl-badge.start { background: var(--indigo); }
+
+  .tl-card {
+    padding: 0.35rem 0.6rem 0.85rem;
+    border-radius: var(--radius);
+    margin-bottom: 0.25rem;
+    transition: background 0.15s ease;
+    min-width: 0;
+  }
+  .tl-stop .tl-card { cursor: pointer; }
+  .tl-stop:hover .tl-card, .tl-stop.active .tl-card { background: var(--sandstone-tint); }
+
+  .tl-card h3 { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+  .tl-meta { font-size: 0.77rem; color: var(--muted); margin-top: 0.15rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    color: white;
+    vertical-align: 1px;
   }
 
-  #map {
-    height: 100%;
-    min-height: 500px;
+  .tl-drive .tl-card { padding-bottom: 0.6rem; }
+  .tl-drive .tl-meta { margin-top: 0.3rem; }
+  .tl-drive .tl-rail::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--white); border: 2px solid var(--line);
+    margin-top: 0.45rem;
   }
+  .tl-drive .tl-rail::after { margin-top: 2px; }
+
+  /* Optimizer details */
+  details.algo {
+    margin-top: 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.83rem;
+  }
+  details.algo summary {
+    padding: 0.65rem 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--indigo);
+  }
+  .algo-body { padding: 0 0.8rem 0.8rem; color: var(--muted); }
+  .funnel { list-style: none; margin: 0.25rem 0 0.6rem; }
+  .funnel li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px dashed var(--line); }
+  .funnel li:last-child { border-bottom: none; }
+  .funnel b { color: var(--charcoal); font-variant-numeric: tabular-nums; }
+  .algo-body p { margin-top: 0.4rem; }
+
+  /* ---------- Map bits ---------- */
+  .pin {
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease;
+  }
+  .pin.start { background: var(--indigo); width: 30px; height: 30px; }
+  .pin.start.warn { background: var(--danger); }
+  .pin.stop { background: var(--sandstone); width: 28px; height: 28px; font-size: 0.85rem; }
+  .pin.stop.active { transform: scale(1.3); }
+
+  .leaflet-popup-content { font-family: 'Inter', sans-serif; font-size: 0.82rem; margin: 10px 12px; }
+  .leaflet-popup-content b { font-size: 0.9rem; display: block; margin-bottom: 0.15rem; }
+
+  .legend {
+    background: var(--white);
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+  .legend div { display: flex; align-items: center; gap: 0.45rem; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend .area { width: 14px; height: 10px; border-radius: 2px; border: 1.5px dashed var(--indigo); }
 </style>
 </head>
 <body>
 
-<div class="header">
+<header class="header">
   <h1>Smart Delhi Travel Planner</h1>
-  <p>Personalised itineraries, optimised across your time, budget, and interests</p>
-</div>
+  <p>Optimal itineraries across your time, budget and interests — Dijkstra, bitmask DP and A* on real Delhi roads</p>
+</header>
 
-<div class="layout">
-  <div class="panel">
-    <form id="plan-form">
+<main class="layout">
+  <section class="panel" aria-label="Trip settings and itinerary">
+    <form id="plan-form" novalidate>
       <div class="field">
-        <label>Starting Point</label>
-        <select id="preset-location">
-          <option value="">— Choose a well-known spot —</option>
-          <option value="28.5535,77.2588">Lotus Temple</option>
-          <option value="28.6129,77.2295">India Gate</option>
-          <option value="28.6562,77.2410">Red Fort</option>
-          <option value="28.5245,77.1855">Qutub Minar</option>
-          <option value="28.6315,77.2167">Connaught Place</option>
-          <option value="28.6127,77.2773">Akshardham Temple</option>
-        </select>
-        <p class="hint">or click anywhere on the map to drop a pin →</p>
+        <label class="field-label" for="preset-location">Starting point</label>
+        <div class="start-row">
+          <select id="preset-location" class="input">
+            <option value="">— Choose a landmark —</option>
+          </select>
+          <button type="button" class="icon-btn" id="locate-btn" title="Use my current location" aria-label="Use my current location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+        </div>
+        <p class="coord-readout" id="coord-readout" aria-live="polite"></p>
       </div>
-      <div class="field coord-row">
+
+      <div class="field row">
         <div>
-          <label for="start-lat">Latitude</label>
-          <input type="text" id="start-lat" value="28.5535" readonly required>
+          <label class="field-label" for="start-time">Start at</label>
+          <input type="time" id="start-time" class="input" value="09:00">
         </div>
         <div>
-          <label for="start-lon">Longitude</label>
-          <input type="text" id="start-lon" value="77.2588" readonly required>
+          <label class="field-label" for="cost-budget">Budget (₹)</label>
+          <input type="number" id="cost-budget" class="input" value="5000" min="0" step="100" inputmode="numeric">
         </div>
       </div>
+
       <div class="field">
-        <label for="time-budget">Available Time (hours)</label>
-        <input type="number" id="time-budget" value="8" min="1" max="16" step="0.5" required>
-      </div>
-      <div class="field">
-        <label for="cost-budget">Budget (Rs)</label>
-        <input type="number" id="cost-budget" value="5000" min="0" step="100" required>
-      </div>
-      <div class="field">
-        <label>Interests</label>
-        <div class="interest-grid">
-          <label class="interest-chip"><input type="checkbox" value="historical" checked> Historical</label>
-          <label class="interest-chip"><input type="checkbox" value="nature" checked> Nature</label>
-          <label class="interest-chip"><input type="checkbox" value="shopping"> Shopping</label>
-          <label class="interest-chip"><input type="checkbox" value="entertainment"> Entertainment</label>
+        <div class="range-head">
+          <label class="field-label" for="time-budget">Time available</label>
+          <output id="time-budget-out" for="time-budget">8 h</output>
         </div>
+        <input type="range" id="time-budget" min="1" max="16" step="0.5" value="8">
       </div>
-      <button type="submit" class="plan-btn" id="plan-btn">Plan My Itinerary</button>
+
+      <fieldset class="field">
+        <legend>Interests</legend>
+        <div class="interest-grid" id="interest-grid"></div>
+      </fieldset>
+
+      <div class="field toggles">
+        <label class="toggle">
+          <input type="checkbox" id="auto-fares" checked>
+          <span>Travel by auto-rickshaw<small id="fare-hint">Meter fares count against your budget</small></span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="return-to-start">
+          <span>Return to starting point<small>Counts the ride back in your time and budget</small></span>
+        </label>
+      </div>
+
+      <button type="submit" class="plan-btn" id="plan-btn" disabled>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="plan-btn-label">Loading attractions…</span>
+      </button>
     </form>
 
-    <div id="status" class="status-msg"></div>
+    <div id="status" class="status-msg" role="status" aria-live="polite"></div>
 
-    <div id="results" class="results" style="display:none;">
-      <h2>Your Itinerary</h2>
+    <div id="results" class="results" hidden>
+      <div class="results-head">
+        <h2>Your itinerary</h2>
+        <button type="button" class="text-btn" id="share-btn">Copy link</button>
+      </div>
       <div class="summary-stats" id="summary-stats"></div>
-      <ul class="stop-list" id="stop-list"></ul>
+      <div id="meters"></div>
+      <ol class="timeline" id="timeline"></ol>
+      <details class="algo" id="algo">
+        <summary>How this was optimised</summary>
+        <div class="algo-body" id="algo-body"></div>
+      </details>
     </div>
-  </div>
+  </section>
 
   <div id="map-container">
-    <div id="map"></div>
+    <div id="map" role="application" aria-label="Map of Delhi attractions. Click to set your starting point."></div>
   </div>
-</div>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
   // ---- CONFIG ----
-  const API_BASE_URL = "http://localhost:5000"; // change if your Flask server runs elsewhere
+  // Flask serves this page, so the API lives on the same origin. If the file
+  // is opened directly from disk, fall back to the default Flask address.
+  const API_BASE_URL = location.protocol === 'file:' ? 'http://localhost:5000' : '';
+
+  const DEFAULT_START = [28.5535, 77.2588]; // Lotus Temple
+  const FALLBACK_COLORS = ['#7A5C9A', '#9A3324', '#4A8FA8', '#6B6255'];
+  const LOADING_STEPS = [
+    'Filtering attractions by interest…',
+    'Running Dijkstra from your starting point…',
+    'Solving the bitmask DP…',
+    'Tracing road routes with A*…',
+  ];
+
+  // ---- DOM ----
+  const $ = (id) => document.getElementById(id);
+  const form = $('plan-form');
+  const presetSelect = $('preset-location');
+  const coordReadout = $('coord-readout');
+  const timeInput = $('time-budget');
+  const timeOut = $('time-budget-out');
+  const costInput = $('cost-budget');
+  const startTimeInput = $('start-time');
+  const returnInput = $('return-to-start');
+  const autoFaresInput = $('auto-fares');
+  const interestGrid = $('interest-grid');
+  const planBtn = $('plan-btn');
+  const planBtnLabel = $('plan-btn-label');
+  const statusEl = $('status');
+  const resultsEl = $('results');
+
+  // Small DOM helper: builds elements with textContent (never innerHTML for data)
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function categoryColor(cat) {
+    const c = cssVar(`--cat-${cat}`);
+    if (c) return c;
+    const i = [...cat].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    return FALLBACK_COLORS[i % FALLBACK_COLORS.length];
+  }
+
+  const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+  function fmtDuration(min) {
+    const h = Math.floor(min / 60), m = Math.round(min % 60);
+    if (h === 0) return `${m} min`;
+    return m === 0 ? `${h} h` : `${h} h ${m} min`;
+  }
+
+  function fmtClock(offsetMin) {
+    const [h, m] = (startTimeInput.value || '09:00').split(':').map(Number);
+    const total = Math.round(h * 60 + m + offsetMin);
+    const day = Math.floor(total / 1440);
+    const hh = String(Math.floor((total % 1440) / 60)).padStart(2, '0');
+    const mm = String(total % 60).padStart(2, '0');
+    return `${hh}:${mm}${day > 0 ? ' +1d' : ''}`;
+  }
+
+  // ---- STATE ----
+  const state = {
+    attractions: [],
+    bounds: null,          // L.LatLngBounds of the road graph
+    attractionMarkers: new Map(), // id -> circleMarker
+    stopMarkers: [],
+    legLines: [],
+    loaded: false,
+    busy: false,
+    lastPlan: null,
+  };
 
   // ---- MAP SETUP ----
-  const map = L.map('map').setView([28.61, 77.20], 11); // Delhi center
+  const map = L.map('map', { zoomControl: true }).setView([28.59, 77.19], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19
   }).addTo(map);
 
-  let markersLayer = L.layerGroup().addTo(map);
-  let routesLayer = L.layerGroup().addTo(map);
+  const attractionsLayer = L.layerGroup().addTo(map);
+  const routesLayer = L.layerGroup().addTo(map);
+  const stopsLayer = L.layerGroup().addTo(map);
 
-  const routeColors = ['#C17F4A', '#1F3552', '#5C7A5E', '#9A3324', '#7A5C9A', '#4A8FA8'];
-
-  // ---- START LOCATION PICKER (click map, drag pin, or choose a preset) ----
-  const latInput = document.getElementById('start-lat');
-  const lonInput = document.getElementById('start-lon');
-  const presetSelect = document.getElementById('preset-location');
-
-  function makeStartIcon() {
+  function makeStartIcon(warn) {
     return L.divIcon({
       className: '',
-      html: `<div style="background:#1F3552;color:white;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);">S</div>`,
+      html: `<div class="pin start${warn ? ' warn' : ''}">S</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15]
     });
   }
 
-  // The start marker lives on its own layer (not markersLayer) so it survives
-  // markersLayer.clearLayers() calls when a new itinerary is rendered
-  let startMarker = L.marker(
-    [parseFloat(latInput.value), parseFloat(lonInput.value)],
-    { icon: makeStartIcon(), draggable: true }
-  ).addTo(map).bindPopup('Your starting point — drag me, or click the map elsewhere');
+  // The start marker lives outside the cleared layers so it survives re-plans
+  const startMarker = L.marker(DEFAULT_START, { icon: makeStartIcon(false), draggable: true, zIndexOffset: 1000 })
+    .addTo(map)
+    .bindPopup('Your starting point — drag me, or click the map elsewhere');
 
-  function setStartLocation(lat, lon, panTo) {
-    lat = parseFloat(lat.toFixed(6));
-    lon = parseFloat(lon.toFixed(6));
-    latInput.value = lat;
-    lonInput.value = lon;
-    startMarker.setLatLng([lat, lon]);
-    if (panTo) map.panTo([lat, lon]);
+  // ---- START LOCATION ----
+  function startInBounds() {
+    return !state.bounds || state.bounds.contains(startMarker.getLatLng());
   }
 
-  // Click anywhere on the map to move the start pin there
+  function setStartLocation(lat, lon, { pan = false } = {}) {
+    lat = +lat.toFixed(6);
+    lon = +lon.toFixed(6);
+    startMarker.setLatLng([lat, lon]);
+    const ok = startInBounds();
+    startMarker.setIcon(makeStartIcon(!ok));
+
+    coordReadout.replaceChildren();
+    coordReadout.classList.toggle('warn', !ok);
+    if (ok) {
+      coordReadout.append('Pin at ', el('code', '', `${lat.toFixed(4)}, ${lon.toFixed(4)}`), ' · click or drag on the map to move it');
+    } else {
+      coordReadout.textContent = 'This point is outside the mapped road area (dashed box). Pick a start inside it.';
+    }
+    if (pan) map.panTo([lat, lon]);
+    updatePlanButton();
+  }
+
   map.on('click', (e) => {
-    presetSelect.value = ''; // custom point chosen, clear the preset dropdown
-    setStartLocation(e.latlng.lat, e.latlng.lng, false);
+    presetSelect.value = '';
+    setStartLocation(e.latlng.lat, e.latlng.lng);
   });
 
-  // Dragging the pin also updates the fields
   startMarker.on('dragend', () => {
     presetSelect.value = '';
     const pos = startMarker.getLatLng();
-    setStartLocation(pos.lat, pos.lng, false);
+    setStartLocation(pos.lat, pos.lng);
   });
 
-  // Preset dropdown jumps the pin straight to a well-known landmark
   presetSelect.addEventListener('change', () => {
     if (!presetSelect.value) return;
-    const [lat, lon] = presetSelect.value.split(',').map(Number);
-    setStartLocation(lat, lon, true);
-    map.setView([lat, lon], 14);
+    const a = state.attractions.find(x => String(x.id) === presetSelect.value);
+    if (!a) return;
+    setStartLocation(a.lat, a.lon);
+    map.setView([a.lat, a.lon], 14);
   });
 
-  // ---- FORM HANDLING ----
-  const form = document.getElementById('plan-form');
-  const statusEl = document.getElementById('status');
-  const planBtn = document.getElementById('plan-btn');
-  const resultsEl = document.getElementById('results');
+  $('locate-btn').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      showStatus('error', 'Your browser does not support location access.');
+      return;
+    }
+    showStatus('loading', 'Finding your location…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        hideStatus();
+        presetSelect.value = '';
+        setStartLocation(pos.coords.latitude, pos.coords.longitude);
+        map.setView(startMarker.getLatLng(), 14);
+      },
+      (err) => showStatus('error', `Couldn't get your location: ${err.message}`),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  // ---- FORM CONTROLS ----
+  function updateTimeOut() {
+    timeOut.textContent = fmtDuration(parseFloat(timeInput.value) * 60);
+  }
+  timeInput.addEventListener('input', updateTimeOut);
 
-    const startLat = parseFloat(document.getElementById('start-lat').value);
-    const startLon = parseFloat(document.getElementById('start-lon').value);
-    const timeBudget = parseFloat(document.getElementById('time-budget').value);
-    const costBudget = parseFloat(document.getElementById('cost-budget').value);
-    const interests = Array.from(document.querySelectorAll('.interest-chip input:checked')).map(i => i.value);
+  function selectedInterests() {
+    return [...interestGrid.querySelectorAll('input:checked')].map(i => i.value);
+  }
 
-    if (interests.length === 0) {
-      showStatus('error', 'Please select at least one interest.');
+  function updatePlanButton() {
+    const ready = state.loaded && !state.busy && startInBounds() && selectedInterests().length > 0;
+    planBtn.disabled = !ready;
+    planBtn.classList.toggle('busy', state.busy);
+    if (!state.loaded) return;
+    planBtnLabel.textContent = state.busy ? 'Planning…'
+      : selectedInterests().length === 0 ? 'Pick at least one interest'
+      : 'Plan my itinerary';
+  }
+  interestGrid.addEventListener('change', updatePlanButton);
+
+  // Changing the start time only shifts the clock, so re-render in place
+  startTimeInput.addEventListener('change', () => {
+    if (state.lastPlan) renderTimeline(state.lastPlan);
+  });
+
+  // ---- LOAD ATTRACTIONS ----
+  async function loadAttractions() {
+    let data;
+    try {
+      const res = await fetch(`${API_BASE_URL}/attractions`);
+      if (!res.ok) throw new Error(`server responded ${res.status}`);
+      data = await res.json();
+    } catch (err) {
+      planBtnLabel.textContent = 'Planner unavailable';
+      showStatus('error', `Could not reach the planner server (${err.message}). Is the Flask server running? Start it with "python backend/app.py".`);
       return;
     }
 
-    showStatus('loading', 'Planning your itinerary...');
-    planBtn.disabled = true;
-    resultsEl.style.display = 'none';
+    state.attractions = data.attractions;
+    state.maxDp = data.max_dp_candidates;
+    state.speed = data.avg_speed_kmh;
+    state.fare = data.auto_fare;
+    $('fare-hint').textContent =
+      `₹${state.fare.base_fare} for the first ${state.fare.base_km} km, then ₹${state.fare.per_km}/km — counts against your budget`;
+    const b = data.bounds;
+    state.bounds = L.latLngBounds([b.south, b.west], [b.north, b.east]);
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/plan`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          start_lat: startLat,
-          start_lon: startLon,
-          time_budget_hours: timeBudget,
-          cost_budget: costBudget,
-          interests: interests
-        })
+    // Coverage area of the road graph
+    L.rectangle(state.bounds, {
+      color: cssVar('--indigo'), weight: 1.5, dashArray: '6 6', fill: false, interactive: false
+    }).addTo(map);
+    map.setMaxBounds(state.bounds.pad(0.6));
+
+    // Interest chips (with counts)
+    const counts = {};
+    state.attractions.forEach(a => counts[a.category] = (counts[a.category] || 0) + 1);
+    interestGrid.replaceChildren();
+    data.categories.forEach(cat => {
+      const label = el('label', 'interest-chip');
+      const input = el('input');
+      input.type = 'checkbox';
+      input.value = cat;
+      input.checked = cat === 'historical' || cat === 'nature';
+      const dot = el('span', 'dot');
+      dot.style.background = categoryColor(cat);
+      const name = el('span', '', cat[0].toUpperCase() + cat.slice(1));
+      label.append(input, dot, name, el('span', 'count', counts[cat]));
+      interestGrid.append(label);
+    });
+
+    // Starting point dropdown, grouped by category
+    data.categories.forEach(cat => {
+      const group = document.createElement('optgroup');
+      group.label = cat[0].toUpperCase() + cat.slice(1);
+      state.attractions
+        .filter(a => a.category === cat)
+        .sort((x, y) => x.name.localeCompare(y.name))
+        .forEach(a => {
+          const opt = el('option', '', a.name);
+          opt.value = a.id;
+          group.append(opt);
+        });
+      presetSelect.append(group);
+    });
+
+    // Every attraction on the map, coloured by category
+    state.attractions.forEach(a => {
+      const marker = L.circleMarker([a.lat, a.lon], baseMarkerStyle(a)).addTo(attractionsLayer);
+      marker.bindPopup(attractionPopup(a));
+      state.attractionMarkers.set(a.id, marker);
+    });
+
+    addLegend(data.categories);
+
+    state.loaded = true;
+    const lotus = state.attractions.find(a => a.lat === DEFAULT_START[0] && a.lon === DEFAULT_START[1]);
+    if (lotus) presetSelect.value = lotus.id;
+    setStartLocation(...DEFAULT_START);
+
+    applyUrlParams();
+  }
+
+  function baseMarkerStyle(a) {
+    // bubblingMouseEvents: false so clicking a marker doesn't also move the start pin
+    return { radius: 7, color: '#fff', weight: 2, fillColor: categoryColor(a.category), fillOpacity: 0.95, opacity: 1, bubblingMouseEvents: false };
+  }
+
+  function attractionPopup(a) {
+    const wrap = el('div');
+    wrap.append(el('b', '', a.name));
+    wrap.append(`${a.category} · ${fmtDuration(a.duration_min)} · ${a.fee ? rupees(a.fee) : 'free'} · ★ ${a.score}`);
+    return wrap;
+  }
+
+  function addLegend(categories) {
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = () => {
+      const div = el('div', 'legend');
+      categories.forEach(cat => {
+        const row = el('div');
+        const dot = el('i');
+        dot.style.background = categoryColor(cat);
+        row.append(dot, cat[0].toUpperCase() + cat.slice(1));
+        div.append(row);
       });
+      const area = el('div');
+      area.append(el('i', 'area'), 'Mapped road area');
+      div.append(area);
+      return div;
+    };
+    legend.addTo(map);
+  }
 
-      const data = await response.json();
+  // ---- SHAREABLE URL ----
+  function currentParams() {
+    const pos = startMarker.getLatLng();
+    const p = new URLSearchParams({
+      lat: pos.lat.toFixed(5),
+      lon: pos.lng.toFixed(5),
+      h: timeInput.value,
+      b: costInput.value,
+      i: selectedInterests().join(','),
+      t: startTimeInput.value,
+    });
+    if (returnInput.checked) p.set('rt', '1');
+    if (!autoFaresInput.checked) p.set('af', '0');
+    return p;
+  }
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Something went wrong.');
-      }
-
-      if (!data.itinerary || data.itinerary.length === 0) {
-        showStatus('error', data.message || 'No feasible itinerary found. Try increasing your time or budget.');
-        return;
-      }
-
-      hideStatus();
-      renderResults(data, startLat, startLon);
-
-    } catch (err) {
-      showStatus('error', `Could not reach the planner: ${err.message}. Is the Flask server running on ${API_BASE_URL}?`);
-    } finally {
-      planBtn.disabled = false;
+  function applyUrlParams() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has('lat') || !p.has('lon')) return;
+    const lat = parseFloat(p.get('lat')), lon = parseFloat(p.get('lon'));
+    if (!isFinite(lat) || !isFinite(lon)) return;
+    presetSelect.value = '';
+    setStartLocation(lat, lon, { pan: true });
+    if (p.has('h')) { timeInput.value = p.get('h'); updateTimeOut(); }
+    if (p.has('b')) costInput.value = p.get('b');
+    if (p.has('t')) startTimeInput.value = p.get('t');
+    returnInput.checked = p.get('rt') === '1';
+    autoFaresInput.checked = p.get('af') !== '0';
+    if (p.has('i')) {
+      const wanted = p.get('i').split(',');
+      interestGrid.querySelectorAll('input').forEach(i => i.checked = wanted.includes(i.value));
     }
+    updatePlanButton();
+    if (!planBtn.disabled) form.requestSubmit();
+  }
+
+  $('share-btn').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}?${currentParams()}`;
+    const btn = $('share-btn');
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = 'Copied!';
+    } catch {
+      window.prompt('Copy this link:', url);
+    }
+    setTimeout(() => btn.textContent = 'Copy link', 1600);
   });
+
+  // ---- STATUS ----
+  let loadingTimer = null;
 
   function showStatus(type, message) {
     statusEl.className = `status-msg ${type}`;
@@ -493,68 +837,344 @@
     statusEl.textContent = '';
   }
 
-  function renderResults(data, startLat, startLon) {
-    // --- Summary stats ---
-    const statsEl = document.getElementById('summary-stats');
-    statsEl.innerHTML = `
-      <div class="stat"><b>${data.itinerary.length}</b>stops</div>
-      <div class="stat"><b>${(data.total_time_min / 60).toFixed(1)}h</b>total time</div>
-      <div class="stat"><b>Rs ${Math.round(data.total_cost)}</b>total cost</div>
-      <div class="stat"><b>${data.total_score.toFixed(1)}</b>score</div>
-    `;
+  function startLoadingMessages() {
+    let step = 0;
+    showStatus('loading', LOADING_STEPS[0]);
+    loadingTimer = setInterval(() => {
+      step = Math.min(step + 1, LOADING_STEPS.length - 1);
+      showStatus('loading', LOADING_STEPS[step]);
+    }, 450);
+  }
 
-    // --- Stop list ---
-    const listEl = document.getElementById('stop-list');
-    listEl.innerHTML = '';
-    data.itinerary.forEach((stop, i) => {
-      const li = document.createElement('li');
-      li.className = 'stop';
-      li.innerHTML = `
-        <div class="stop-num">${i + 1}</div>
-        <div class="stop-details">
-          <h3>${stop.name}</h3>
-          <p>${stop.duration_min} min &middot; Rs ${stop.fee} &middot; ${stop.category} &middot; score ${stop.score}</p>
-        </div>
-      `;
-      listEl.appendChild(li);
-    });
+  function stopLoadingMessages() {
+    clearInterval(loadingTimer);
+    loadingTimer = null;
+  }
 
-    resultsEl.style.display = 'block';
+  // ---- PLAN ----
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (planBtn.disabled) return;
 
-    // --- Map: markers ---
-    markersLayer.clearLayers();
-    routesLayer.clearLayers();
+    const timeBudget = parseFloat(timeInput.value);
+    const costBudget = parseFloat(costInput.value);
+    const interests = selectedInterests();
+    const pos = startMarker.getLatLng();
 
-    // Start marker already exists on the map (draggable, click-to-place) —
-    // just make sure it's positioned at the coordinates actually submitted
-    startMarker.setLatLng([startLat, startLon]);
+    if (!isFinite(costBudget) || costBudget < 0) {
+      showStatus('error', 'Please enter a budget of ₹0 or more.');
+      costInput.focus();
+      return;
+    }
 
-    const allBounds = [[startLat, startLon]];
+    state.busy = true;
+    updatePlanButton();
+    startLoadingMessages();
 
-    if (data.routes && data.routes.length > 0) {
-      data.routes.forEach((routeCoords, legIdx) => {
-        if (!routeCoords) return;
-
-        const color = routeColors[legIdx % routeColors.length];
-        L.polyline(routeCoords, { color: color, weight: 4, opacity: 0.85 }).addTo(routesLayer);
-
-        routeCoords.forEach(c => allBounds.push(c));
-
-        // Place a numbered marker at the end of each leg (i.e. the attraction itself)
-        const endPoint = routeCoords[routeCoords.length - 1];
-        const stopIcon = L.divIcon({
-          className: '',
-          html: `<div style="background:#C17F4A;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:0.85rem;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${legIdx + 1}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
-        });
-        const stopName = data.itinerary[legIdx] ? data.itinerary[legIdx].name : `Stop ${legIdx + 1}`;
-        L.marker(endPoint, { icon: stopIcon }).addTo(markersLayer).bindPopup(stopName);
+    let response, data;
+    try {
+      response = await fetch(`${API_BASE_URL}/plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          start_lat: pos.lat,
+          start_lon: pos.lng,
+          time_budget_hours: timeBudget,
+          cost_budget: costBudget,
+          interests,
+          return_to_start: returnInput.checked,
+          auto_fares: autoFaresInput.checked,
+        })
       });
+      data = await response.json();
+    } catch (err) {
+      stopLoadingMessages();
+      state.busy = false;
+      updatePlanButton();
+      showStatus('error', `Could not reach the planner server (${err.message}). Is the Flask server still running?`);
+      return;
+    }
 
-      map.fitBounds(allBounds, { padding: [40, 40] });
+    stopLoadingMessages();
+    state.busy = false;
+    updatePlanButton();
+
+    if (!response.ok) {
+      showStatus('error', data.error || `The planner returned an error (${response.status}).`);
+      return;
+    }
+
+    history.replaceState(null, '', `?${currentParams()}`);
+
+    if (!data.itinerary || data.itinerary.length === 0) {
+      clearPlan();
+      showStatus('info', data.message || 'No feasible itinerary found. Try more time or a bigger budget.');
+      return;
+    }
+
+    hideStatus();
+    renderResults(data, timeBudget, costBudget);
+  });
+
+  // ---- RENDER ----
+  function clearPlan() {
+    state.lastPlan = null;
+    resultsEl.hidden = true;
+    routesLayer.clearLayers();
+    stopsLayer.clearLayers();
+    state.stopMarkers = [];
+    state.legLines = [];
+    state.attractions.forEach(a => {
+      const m = state.attractionMarkers.get(a.id);
+      m.setStyle(baseMarkerStyle(a));
+      if (!attractionsLayer.hasLayer(m)) attractionsLayer.addLayer(m);
+    });
+  }
+
+  function renderResults(data, timeBudget, costBudget) {
+    clearPlan();
+    state.lastPlan = data;
+
+    renderSummary(data, timeBudget, costBudget);
+    renderTimeline(data);
+    renderAlgo(data.stats);
+    renderMap(data);
+
+    resultsEl.hidden = false;
+    // On phones the results sit below the map -- bring them into view
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+
+  function renderSummary(data, timeBudget, costBudget) {
+    const stats = $('summary-stats');
+    stats.replaceChildren();
+    [
+      [data.itinerary.length, 'stops'],
+      [`${data.total_distance_km.toFixed(1)} km`, 'on the road'],
+      [data.total_score.toFixed(1), 'satisfaction'],
+    ].forEach(([value, label]) => {
+      const s = el('div', 'stat');
+      s.append(el('b', '', value), label);
+      stats.append(s);
+    });
+
+    const meters = $('meters');
+    meters.replaceChildren(
+      meter('Time', `${fmtDuration(data.total_time_min)} of ${fmtDuration(timeBudget * 60)}`,
+            data.total_time_min / (timeBudget * 60), ''),
+      meter('Spending', costBudget > 0 ? `${rupees(data.total_cost)} of ${rupees(costBudget)}`
+                                       : 'All free',
+            costBudget > 0 ? data.total_cost / costBudget : 0, 'cost',
+            data.auto_fares
+              ? `Entry fees ${rupees(data.total_entry_fees)} + auto fares ${rupees(data.total_fare)}`
+              : ''),
+    );
+  }
+
+  function meter(label, valueText, fraction, cls, note) {
+    const wrap = el('div', 'meter');
+    const head = el('div', 'meter-head');
+    head.append(el('span', '', label), el('span', '', valueText));
+    const track = el('div', 'meter-track');
+    const fill = el('div', `meter-fill ${cls}`);
+    fill.style.width = `${Math.min(100, Math.max(0, fraction * 100)).toFixed(1)}%`;
+    track.append(fill);
+    wrap.append(head, track);
+    if (note) wrap.append(el('div', 'meter-note', note));
+    return wrap;
+  }
+
+  function timelineRow(kind, time, badge) {
+    const li = el('li', `tl-item tl-${kind}`);
+    const rail = el('div', 'tl-rail');
+    if (badge) rail.append(badge);
+    const card = el('div', 'tl-card');
+    li.append(el('div', 'tl-time', time), rail, card);
+    return { li, card };
+  }
+
+  function legLabel(leg, autoFares) {
+    if (leg.distance_km < 0.05) return "You're already here";
+    if (!autoFares) return `Travel ${fmtDuration(leg.drive_min)} · ${leg.distance_km.toFixed(1)} km`;
+    // Very short hops are walked, so they have no fare
+    if (leg.fare === 0) return `Walk · ${leg.distance_km.toFixed(1)} km`;
+    return `Auto ${fmtDuration(leg.drive_min)} · ${leg.distance_km.toFixed(1)} km · ${rupees(leg.fare)}`;
+  }
+
+  function driveRow(leg, autoFares) {
+    const { li, card } = timelineRow('drive', '');
+    const meta = el('div', 'tl-meta');
+    meta.append(el('span', '', legLabel(leg, autoFares)));
+    card.append(meta);
+    return li;
+  }
+
+  function renderTimeline(data) {
+    const list = $('timeline');
+    list.replaceChildren();
+
+    const start = timelineRow('start', fmtClock(0), el('div', 'tl-badge start', 'S'));
+    start.card.append(el('h3', '', 'Leave starting point'));
+    list.append(start.li);
+
+    data.itinerary.forEach((stop, i) => {
+      list.append(driveRow(data.legs[i], data.auto_fares));
+
+      const { li, card } = timelineRow('stop', fmtClock(stop.arrive_min), el('div', 'tl-badge', i + 1));
+      li.tabIndex = 0;
+      li.dataset.index = i;
+      card.append(el('h3', '', stop.name));
+      const meta = el('div', 'tl-meta');
+      const tag = el('span', 'tag', stop.category);
+      tag.style.background = categoryColor(stop.category);
+      meta.append(
+        tag,
+        el('span', '', `${fmtClock(stop.arrive_min)}–${fmtClock(stop.depart_min)}`),
+        el('span', '', stop.fee ? rupees(stop.fee) : 'Free'),
+        el('span', '', `★ ${stop.score}`),
+      );
+      card.append(meta);
+
+      li.addEventListener('mouseenter', () => highlightStop(i));
+      li.addEventListener('mouseleave', () => highlightStop(null));
+      li.addEventListener('focus', () => highlightStop(i));
+      li.addEventListener('blur', () => highlightStop(null));
+      li.addEventListener('click', () => focusStop(i));
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusStop(i); }
+      });
+      list.append(li);
+    });
+
+    const last = data.itinerary[data.itinerary.length - 1];
+    if (data.return_to_start) {
+      list.append(driveRow(data.legs[data.legs.length - 1], data.auto_fares));
+      const end = timelineRow('start', fmtClock(data.total_time_min), el('div', 'tl-badge start', 'S'));
+      end.card.append(el('h3', '', 'Back at starting point'));
+      list.append(end.li);
+    } else {
+      const end = timelineRow('end', fmtClock(last.depart_min));
+      end.card.append(el('div', 'tl-meta', 'Itinerary ends'));
+      list.append(end.li);
+    }
+  }
+
+  function renderAlgo(stats) {
+    const body = $('algo-body');
+    body.replaceChildren();
+
+    const funnel = el('ul', 'funnel');
+    const row = (label, value) => {
+      const li = el('li');
+      li.append(el('span', '', label), el('b', '', value));
+      funnel.append(li);
+    };
+    row('Match your interests', stats.candidates_matching);
+    row('Fit the budget as a single stop', stats.candidates_feasible);
+    row('Sent to the bitmask DP', stats.candidates_used);
+    row('DP states reached', `${stats.states_explored.toLocaleString()} of ${stats.state_space.toLocaleString()}`);
+    row('DP solve time', `${stats.dp_ms.toLocaleString()} ms`);
+    row('Total planning time', `${(stats.total_ms / 1000).toFixed(2)} s`);
+    body.append(funnel);
+
+    const n = stats.candidates_used;
+    body.append(el('p', '',
+      `The DP tracks the best score for every (set of visited places, last place) pair — ` +
+      `2^${n} × ${n} states — and keeps the ordering that fits your time and budget.`));
+    if (stats.candidates_used < stats.candidates_feasible) {
+      body.append(el('p', '',
+        `${stats.candidates_feasible - stats.candidates_used} lower-value candidates were set aside first ` +
+        `to keep N ≤ ${state.maxDp}: with all of them the state space would grow ` +
+        `${Math.round(2 ** (stats.candidates_feasible - n) * stats.candidates_feasible / n).toLocaleString()}× larger.`));
+    }
+    body.append(el('p', '',
+      `Road distances come from Dijkstra and A* on the OpenStreetMap graph; drive times assume an average ${state.speed} km/h in city traffic.`));
+    if (state.lastPlan && state.lastPlan.auto_fares) {
+      body.append(el('p', '',
+        `Auto fares are part of the DP's cost: each move from one place to the next adds that leg's meter fare ` +
+        `plus the next entry fee, so a far-away stop can lose out to a nearer one on budget, not just time. ` +
+        `Hops under ${state.fare.walk_max_km} km are assumed to be walked.`));
+    }
+  }
+
+  function renderMap(data) {
+    const chosen = new Set(data.itinerary.map(s => s.id));
+
+    // Fade the attractions that weren't picked
+    state.attractions.forEach(a => {
+      const m = state.attractionMarkers.get(a.id);
+      if (chosen.has(a.id)) {
+        attractionsLayer.removeLayer(m);
+      } else {
+        m.setStyle({ radius: 6, fillOpacity: 0.6, opacity: 0.9 });
+      }
+    });
+
+    const indigo = cssVar('--indigo');
+    const bounds = L.latLngBounds([startMarker.getLatLng()]);
+
+    data.legs.forEach((leg) => {
+      if (!leg.coords) return;
+      L.polyline(leg.coords, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(routesLayer);
+      const line = L.polyline(leg.coords, { color: indigo, weight: 4, opacity: 0.85, bubblingMouseEvents: false }).addTo(routesLayer);
+      line.bindTooltip(`${leg.from} → ${leg.to}: ${legLabel(leg, data.auto_fares)}`, { sticky: true });
+      state.legLines.push(line);
+      leg.coords.forEach(c => bounds.extend(c));
+    });
+
+    data.itinerary.forEach((stop, i) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin stop">${i + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([stop.lat, stop.lon], { icon, zIndexOffset: 500 }).addTo(stopsLayer);
+      const popup = attractionPopup(stop);
+      popup.append(el('div', '', `Arrive ${fmtClock(stop.arrive_min)}, leave ${fmtClock(stop.depart_min)}`));
+      marker.bindPopup(popup);
+      marker.on('mouseover', () => highlightStop(i));
+      marker.on('mouseout', () => highlightStop(null));
+      state.stopMarkers.push(marker);
+      bounds.extend([stop.lat, stop.lon]);
+    });
+
+    map.fitBounds(bounds, { padding: [40, 40] });
+  }
+
+  function highlightStop(index) {
+    const sand = cssVar('--sandstone');
+    const indigo = cssVar('--indigo');
+    state.legLines.forEach((line, i) => {
+      // Leg i is the drive that arrives at stop i
+      const on = i === index;
+      line.setStyle({ color: on ? sand : indigo, weight: on ? 6 : 4, opacity: index === null || on ? 0.85 : 0.35 });
+      if (on) line.bringToFront();
+    });
+    state.stopMarkers.forEach((m, i) => {
+      const pin = m.getElement()?.querySelector('.pin');
+      if (pin) pin.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.tl-stop').forEach(li => {
+      li.classList.toggle('active', Number(li.dataset.index) === index);
+    });
+  }
+
+  function focusStop(i) {
+    const marker = state.stopMarkers[i];
+    if (!marker) return;
+    map.flyTo(marker.getLatLng(), 15, { duration: 0.6 });
+    marker.openPopup();
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      $('map-container').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  // ---- GO ----
+  updateTimeOut();
+  loadAttractions();
 </script>
 
 </body>

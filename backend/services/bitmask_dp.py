@@ -32,7 +32,9 @@ Usage:
 """
 
 
-def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_budget, cost_budget):
+def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_budget, cost_budget,
+                    return_travel_time=None, stats=None,
+                    travel_cost_matrix=None, start_travel_cost=None, return_travel_cost=None):
     """
     attractions: list of dicts, each with keys 'name', 'duration' (min),
                  'fee', 'score'
@@ -42,12 +44,26 @@ def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_bud
                         from the user's starting point to attraction i
     time_budget: max total minutes available
     cost_budget: max total money available
+    return_travel_time: optional list of length N, minutes from attraction i
+                        back to the starting point. When given, the
+                        itinerary must return to the start within the time
+                        budget, and the reported time includes that last leg.
+    stats: optional dict; if given, it is filled with 'states_explored'
+           (number of reachable (mask, last) DP states)
+    travel_cost_matrix / start_travel_cost / return_travel_cost: optional
+           money spent on each leg (e.g. auto-rickshaw fares), shaped like
+           the matching travel-time arguments. They count against
+           cost_budget exactly like entry fees. Omitted = travel is free.
 
     Returns: (path, (best_score, total_time, total_cost))
              path is a list of attraction indices in visit order.
              Returns ([], (0, 0, 0)) if no attraction is feasible at all.
     """
     n = len(attractions)
+    if travel_cost_matrix is None:
+        travel_cost_matrix = [[0] * n for _ in range(n)]
+    if start_travel_cost is None:
+        start_travel_cost = [0] * n
 
     # dp[(mask, last)] = (score, time, cost)
     dp = {}
@@ -56,7 +72,7 @@ def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_bud
     # Base case: itineraries with exactly one attraction visited
     for i in range(n):
         t = start_travel_time[i] + attractions[i]["duration"]
-        c = attractions[i]["fee"]
+        c = start_travel_cost[i] + attractions[i]["fee"]
         if t <= time_budget and c <= cost_budget:
             mask = 1 << i
             dp[(mask, i)] = (attractions[i]["score"], t, c)
@@ -78,7 +94,7 @@ def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_bud
                     continue
 
                 new_time = t + travel_time_matrix[last][nxt] + attractions[nxt]["duration"]
-                new_cost = c + attractions[nxt]["fee"]
+                new_cost = c + travel_cost_matrix[last][nxt] + attractions[nxt]["fee"]
 
                 if new_time > time_budget or new_cost > cost_budget:
                     continue
@@ -88,19 +104,36 @@ def solve_itinerary(attractions, travel_time_matrix, start_travel_time, time_bud
                 key = (new_mask, nxt)
 
                 existing = dp.get(key)
-                if existing is None or new_score > existing[0] or (
-                    new_score == existing[0] and new_time < existing[1]
+                # Tie-break equal scores by time, then by cost
+                if existing is None or (new_score, -new_time, -new_cost) > (
+                    existing[0], -existing[1], -existing[2]
                 ):
                     dp[key] = (new_score, new_time, new_cost)
                     parent[key] = (mask, last)
 
-    if not dp:
+    if stats is not None:
+        stats["states_explored"] = len(dp)
+
+    # For a round trip, the final time and cost include getting back to the
+    # start, and only states that can still afford that are valid endings
+    def final_state(key):
+        score, t, c = dp[key]
+        if return_travel_time is not None:
+            t += return_travel_time[key[1]]
+        if return_travel_cost is not None:
+            c += return_travel_cost[key[1]]
+        return score, t, c
+
+    finals = {k: final_state(k) for k in dp}
+    finals = {k: v for k, v in finals.items() if v[1] <= time_budget and v[2] <= cost_budget}
+
+    if not finals:
         return [], (0, 0, 0)
 
     # Find the best state across ALL masks/last-nodes (not just full masks --
     # the optimal itinerary may not visit every candidate attraction)
-    best_key = max(dp, key=lambda k: (dp[k][0], -dp[k][1]))
-    best_score, best_time, best_cost = dp[best_key]
+    best_key = max(finals, key=lambda k: (finals[k][0], -finals[k][1]))
+    best_score, best_time, best_cost = finals[best_key]
 
     # Reconstruct path by following parent pointers backward
     path = []
