@@ -1,9 +1,7 @@
+# Packages the web app needs (this is what the hosting server installs)
 flask==3.1.3
 flask-cors==6.0.5
-osmnx==2.1.1
 networkx==3.6.1
 numpy==2.5.2
 pandas==3.0.5
-scikit-learn==1.9.0   # needed by osmnx's nearest_nodes
-requests==2.34.2      # used by test_api_matrix.py
 gunicorn==26.0.0      # production server for hosting

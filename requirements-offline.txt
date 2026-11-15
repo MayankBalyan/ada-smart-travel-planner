@@ -1,0 +1,7 @@
+# Extra packages for the one-time data scripts and the API test
+# (load_graph, snap_attractions, validate_snapping, build_distance_matrix,
+#  export_slim_graph, test_api_matrix). Not needed to run the website.
+-r requirements.txt
+osmnx==2.1.1
+scikit-learn==1.9.0   # needed by osmnx's nearest_nodes
+requests==2.34.2      # used by test_api_matrix.py

@@ -15,8 +15,13 @@ Pipeline:
   6. A* road routes for each leg of the chosen itinerary
 
 The road graph and matrices are loaded ONCE (TripPlanner.__init__) and
-reused for every request -- reloading the 44 MB graph per request was the
-single biggest cost in the original version.
+reused for every request -- reloading the graph per request was the single
+biggest cost in the original version.
+
+The app loads road_graph.npz (made by export_slim_graph.py), which keeps only
+node positions and edge lengths, instead of the full osmnx .graphml file.
+That cuts memory from ~800 MB to ~180 MB and means osmnx is only needed for
+the offline data scripts, not for the web app.
 
 Usage:
     python plan_trip.py
@@ -27,14 +32,14 @@ import math
 import time
 import numpy as np
 import pandas as pd
-import osmnx as ox
 import networkx as nx
 
 from bitmask_dp import solve_itinerary
 from astar_route import astar_route, path_to_coords
+from haversine import nearest_node_vectorized
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
-GRAPHML_PATH = os.path.join(DATA_DIR, "delhi_roads.graphml")
+GRAPH_PATH = os.path.join(DATA_DIR, "road_graph.npz")
 SNAPPED_CSV = os.path.join(DATA_DIR, "attractions_snapped.csv")
 MATRIX_PATH = os.path.join(DATA_DIR, "distance_matrix.npy")
 MATRIX_META_PATH = os.path.join(DATA_DIR, "distance_matrix_ids.csv")
@@ -92,20 +97,39 @@ def prune_candidates(candidates, start_times, limit):
     return sorted(ranked[:limit])
 
 
+def load_road_graph(path):
+    """
+    Rebuilds the road network from road_graph.npz as a networkx
+    MultiDiGraph with the same node attributes ('y' = lat, 'x' = lon) and
+    edge attribute ('length' in meters) that osmnx graphs have, so Dijkstra
+    and A* work on it unchanged.
+    """
+    data = np.load(path)
+    G = nx.MultiDiGraph()
+    G.add_nodes_from(
+        (n, {"y": lat, "x": lon})
+        for n, lat, lon in zip(data["node_id"].tolist(), data["lat"].tolist(), data["lon"].tolist())
+    )
+    G.add_edges_from(
+        (u, v, {"length": length})
+        for u, v, length in zip(data["edge_u"].tolist(), data["edge_v"].tolist(),
+                                data["edge_length"].tolist())
+    )
+    return G, data["node_id"], data["lat"], data["lon"]
+
+
 class TripPlanner:
     def __init__(self):
-        self.G = ox.load_graphml(GRAPHML_PATH)
+        self.G, self.node_ids, self.node_lats, self.node_lons = load_road_graph(GRAPH_PATH)
         self.attractions_df = pd.read_csv(SNAPPED_CSV)
         self.full_matrix = np.load(MATRIX_PATH)
         matrix_meta = pd.read_csv(MATRIX_META_PATH)
         # matrix_meta maps attraction_id -> row/col index in the full distance matrix
         self.id_to_full_index = dict(zip(matrix_meta["attraction_id"], matrix_meta["index"]))
 
-        lats = [d["y"] for _, d in self.G.nodes(data=True)]
-        lons = [d["x"] for _, d in self.G.nodes(data=True)]
         self.bounds = {
-            "south": min(lats), "north": max(lats),
-            "west": min(lons), "east": max(lons),
+            "south": float(self.node_lats.min()), "north": float(self.node_lats.max()),
+            "west": float(self.node_lons.min()), "east": float(self.node_lons.max()),
         }
         self.categories = sorted(self.attractions_df["category"].unique().tolist())
 
@@ -151,7 +175,8 @@ class TripPlanner:
         stats = {"candidates_matching": len(candidates)}
 
         # Step 2: road travel times from (and back to) the start point
-        start_node = ox.distance.nearest_nodes(self.G, X=start_lon, Y=start_lat)
+        start_node, _ = nearest_node_vectorized(start_lat, start_lon, self.node_ids,
+                                                self.node_lats, self.node_lons)
         node_ids = candidates["nearest_node_id"].tolist()
         start_meters = self._road_meters_from(start_node, node_ids)
         return_meters = (self._road_meters_from(start_node, node_ids, reverse=True)

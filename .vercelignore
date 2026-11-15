@@ -1,0 +1,4 @@
+# Not needed by the website, so keep them out of the Vercel bundle
+.venv/
+**/__pycache__/
+backend/data/delhi_roads.graphml

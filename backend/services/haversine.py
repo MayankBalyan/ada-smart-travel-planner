@@ -9,6 +9,7 @@ Usage:
 """
 
 import math
+import numpy as np
 
 EARTH_RADIUS_KM = 6371.0088  # mean Earth radius
 
@@ -54,6 +55,30 @@ def find_nearest_node_haversine(target_lat, target_lon, node_coords):
             best_node = node_id
 
     return best_node, best_dist
+
+
+def nearest_node_vectorized(target_lat, target_lon, node_ids, node_lats, node_lons):
+    """
+    Same search as find_nearest_node_haversine, but runs the Haversine
+    formula on every node at once using numpy arrays. It is still O(V)
+    work, but numpy does the loop in C, so checking all ~42,000 road nodes
+    takes a few milliseconds. The web app uses this to snap the user's
+    starting point to the road network.
+    Returns (nearest_node_id, distance_km).
+    """
+    phi1 = np.radians(target_lat)
+    phi2 = np.radians(node_lats)
+    delta_phi = np.radians(node_lats - target_lat)
+    delta_lambda = np.radians(node_lons - target_lon)
+
+    a = (
+        np.sin(delta_phi / 2) ** 2
+        + np.cos(phi1) * np.cos(phi2) * np.sin(delta_lambda / 2) ** 2
+    )
+    dist_km = EARTH_RADIUS_KM * 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
+
+    best = int(np.argmin(dist_km))
+    return int(node_ids[best]), float(dist_km[best])
 
 
 if __name__ == "__main__":
